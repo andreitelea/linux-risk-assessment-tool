@@ -1,0 +1,5 @@
+Listing...
+apt/resolute-updates 3.2.2ubuntu0.1 amd64 [upgradable from: 3.2.1ubuntu0.1]
+base-files/resolute-updates 14ubuntu6.3 amd64 [upgradable from: 14ubuntu6.2]
+libsystemd0/resolute-updates 259.9-0ubuntu0.1 amd64 [upgradable from: 259.5-0ubuntu3.4]
+systemd/resolute-updates 259.9-0ubuntu0.1 amd64 [upgradable from: 259.5-0ubuntu3.4]

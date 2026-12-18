@@ -1,0 +1,158 @@
+# Catalogo dei rischi: traduce i finding degli strumenti in punteggi.
+#
+# Ogni regola ha:
+#   match: come riconoscere il finding
+#     source:         (opz.) strumento che deve averlo generato (es. lynis)
+#     code:           (opz.) codice esatto del controllo (es. FIRE-4590)
+#     code_contains:  (opz.) sottostringa del codice (es. SSH-7408)
+#     title_contains: (opz.) sottostringa del titolo
+#   category:    nome leggibile del rischio (righe della tabella)
+#   impact:      quanto e' grave se accade        (1-5)
+#   probability: quanto e' facile che accada       (1-5)
+#   remediation: cosa fare
+#
+# rischio = impact * probability. Legenda colori:
+#   0-5 verde, 6-11 giallo, 12-25 rosso.
+#
+# Vince la PRIMA regola che combacia. L'ultima regola (match vuoto) fa da
+# default, cosi' nessun finding va perso.
+
+rules:
+  # --- SSH ---
+  - match: {source: lynis, code_contains: "SSH-7408"}
+    category: "Configurazione SSH migliorabile"
+    impact: 5
+    probability: 4
+    remediation: "Autenticazione a chiave, PermitRootLogin no, MaxAuthTries 3, disattivare forwarding inutili."
+  - match: {source: lynis, code_contains: "DEB-0880"}
+    category: "Nessun blocco dei tentativi di accesso (fail2ban)"
+    impact: 5
+    probability: 4
+    remediation: "Installare e configurare fail2ban per bloccare i brute force."
+
+  # --- Firewall ---
+  - match: {source: lynis, code_contains: "FIRE-4590"}
+    category: "Firewall non configurato"
+    impact: 4
+    probability: 4
+    remediation: "Attivare ufw: deny in ingresso, consentire solo le porte necessarie."
+  - match: {source: firewall, code: "inactive"}
+    category: "Firewall non attivo"
+    impact: 4
+    probability: 4
+    remediation: "Attivare ufw/nftables con policy deny in ingresso."
+
+  # --- Password ---
+  - match: {source: lynis, code_contains: "AUTH-9262"}
+    category: "Nessuna regola di robustezza delle password"
+    impact: 4
+    probability: 3
+    remediation: "Installare libpam-pwquality (minlen 12, piu' classi di caratteri)."
+  - match: {source: lynis, code_contains: "AUTH-9286"}
+    category: "Nessuna scadenza delle password"
+    impact: 4
+    probability: 3
+    remediation: "Impostare PASS_MAX_DAYS/PASS_MIN_DAYS in /etc/login.defs."
+
+  # --- Logging / integrita' ---
+  - match: {source: lynis, code_contains: "ACCT-9628"}
+    category: "Nessun audit degli eventi (auditd)"
+    impact: 3
+    probability: 3
+    remediation: "Installare e configurare auditd."
+  - match: {source: lynis, code_contains: "FINT-4350"}
+    category: "Nessun controllo di integrita' dei file"
+    impact: 3
+    probability: 3
+    remediation: "Installare uno strumento di integrita' come AIDE."
+
+  # --- Kernel / protocolli ---
+  - match: {source: lynis, code_contains: "NETW-3200"}
+    category: "Protocolli di rete non necessari attivi"
+    impact: 3
+    probability: 2
+    remediation: "Disabilitare i moduli dccp, sctp, rds, tipc se non usati."
+  - match: {source: lynis, code_contains: "KRNL-6000"}
+    category: "Parametri del kernel (sysctl) non irrigiditi"
+    impact: 3
+    probability: 2
+    remediation: "Applicare i valori sysctl consigliati."
+
+  # --- Boot / supporti fisici ---
+  - match: {source: lynis, code_contains: "BOOT-5122"}
+    category: "Bootloader GRUB senza password"
+    impact: 5
+    probability: 1
+    remediation: "Impostare una password su GRUB (solo su server fisici)."
+  - match: {source: lynis, code_contains: "USB-1000"}
+    category: "Supporti USB abilitati"
+    impact: 3
+    probability: 1
+    remediation: "Disabilitare il modulo usb-storage se non serve."
+
+  # --- Partizioni ---
+  - match: {source: lynis, code_contains: "FILE-6310"}
+    category: "/home o /var non su partizioni separate"
+    impact: 2
+    probability: 2
+    remediation: "Separare /home e /var in installazioni future."
+
+  # --- Porte esposte (collector ports) ---
+  - match: {source: ports, code: "ssh-exposed"}
+    category: "SSH raggiungibile da tutta la rete"
+    impact: 4
+    probability: 3
+    remediation: "Limitare la porta 22 agli indirizzi fidati."
+  - match: {source: ports, code: "service-exposed"}
+    category: "Servizio esposto in rete"
+    impact: 4
+    probability: 3
+    remediation: "Verificare se il servizio deve essere raggiungibile; altrimenti chiuderlo o filtrarlo."
+
+  # --- Aggiornamenti / vulnerabilita' note ---
+  - match: {source: updates, code: "security"}
+    category: "Aggiornamenti di sicurezza mancanti"
+    impact: 4
+    probability: 3
+    remediation: "Installare subito gli aggiornamenti di sicurezza."
+  - match: {source: updates, code: "normal"}
+    category: "Aggiornamenti (non di sicurezza) mancanti"
+    impact: 2
+    probability: 2
+    remediation: "Pianificare l'installazione degli aggiornamenti."
+  - match: {source: openscap, code_contains: "CVE"}
+    category: "Vulnerabilita' nota (CVE)"
+    impact: 5
+    probability: 3
+    remediation: "Aggiornare i pacchetti indicati dalla CVE."
+
+  # --- Rootkit / malware ---
+  - match: {source: rkhunter}
+    category: "Possibile rootkit (da verificare)"
+    impact: 5
+    probability: 1
+    remediation: "Verificare il finding: spesso falso positivo. Controllare l'integrita' con dpkg -V/debsums."
+  - match: {source: chkrootkit}
+    category: "Possibile rootkit (da verificare)"
+    impact: 5
+    probability: 1
+    remediation: "Verificare il finding: spesso falso positivo (es. rust-coreutils). Confrontare con debsums."
+  - match: {source: clamav, code: "infected"}
+    category: "File infetto rilevato (ClamAV)"
+    impact: 5
+    probability: 3
+    remediation: "Isolare il file, verificare, rimuovere la minaccia."
+
+  # --- Integrita' pacchetti ---
+  - match: {source: debsums}
+    category: "File di pacchetto modificato"
+    impact: 4
+    probability: 2
+    remediation: "Verificare perche' il file differisce dall'originale; reinstallare il pacchetto se sospetto."
+
+  # --- DEFAULT: tutto il resto ---
+  - match: {}
+    category: "Altro suggerimento di hardening"
+    impact: 2
+    probability: 2
+    remediation: "Valutare il suggerimento dello strumento di origine."

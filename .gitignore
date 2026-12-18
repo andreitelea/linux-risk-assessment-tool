@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.oval.xml
+*.oval.xml.bz2
+report.md
+report.csv
+report.json

@@ -1,0 +1,8 @@
+# Dipendenze del tool.
+# Il nucleo funziona con la sola libreria standard di Python + PyYAML.
+# Le altre sono opzionali ma consigliate.
+
+PyYAML>=6.0        # lettura del catalogo dei rischi (catalog.yaml) - necessaria
+rich>=13.0         # tabella a colori nel terminale (se assente: tabella testuale)
+paramiko>=3.0      # modalita' remota via SSH (--ssh)
+Flask>=3.0         # interfaccia web (web/app.py) - solo per la web app

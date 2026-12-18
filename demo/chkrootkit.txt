@@ -1,0 +1,6 @@
+Checking `basename'...                                      INFECTED
+Checking `date'...                                          INFECTED
+Checking `echo'...                                          INFECTED
+Checking `env'...                                           INFECTED
+Checking `ls'...                                            not infected
+Checking `sshd'...                                          not infected

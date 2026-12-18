@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risultati - Risk Assessment</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+    h1 { font-size: 1.4rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+    th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; font-size: .95rem; }
+    th { background: #f3f4f6; }
+    td.c { text-align: center; font-weight: 600; }
+    .rosso { background: #fee2e2; }
+    .giallo { background: #fef9c3; }
+    .verde { background: #dcfce7; }
+    .pill { display:inline-block; padding:2px 8px; border-radius: 999px; font-size:.85rem; }
+    .muted { color:#666; font-size:.9rem; }
+    a.btn, .btn { background:#2563eb; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; display:inline-block; margin-right:8px; }
+  </style>
+</head>
+<body>
+  <h1>Risultati della valutazione {% if demo %}(demo){% endif %}</h1>
+  {% if a.hardening_index is not none %}
+    <p><strong>Indice di hardening (Lynis):</strong> {{ a.hardening_index }}/100</p>
+  {% endif %}
+  <p>
+    <span class="pill rosso">{{ a.totals['rosso'] }} rossi</span>
+    <span class="pill giallo">{{ a.totals['giallo'] }} gialli</span>
+    <span class="pill verde">{{ a.totals['verde'] }} verdi</span>
+  </p>
+
+  <p>
+    <a class="btn" href="/">&larr; Indietro</a>
+    <a class="btn" href="/download?mode={{ 'demo' if demo else 'local' }}">Scarica report (Markdown)</a>
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>#</th><th>Rischio</th><th>Fonti</th><th>Impatto</th><th>Probabilita'</th><th>Rischio</th><th>Rimedio</th></tr>
+    </thead>
+    <tbody>
+      {% for r in a.rows %}
+      <tr class="{{ r.color }}">
+        <td class="c">{{ loop.index }}</td>
+        <td>{{ r.category }}</td>
+        <td class="muted">{{ r.sources|join(', ') }}</td>
+        <td class="c">{{ r.impact }}</td>
+        <td class="c">{{ r.probability }}</td>
+        <td class="c">{{ r.risk }}</td>
+        <td class="muted">{{ r.remediation }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 style="font-size:1.1rem;margin-top:28px;">Strumenti eseguiti</h2>
+  <ul class="muted">
+    {% for c in a.collectors %}
+      <li><strong>{{ c.name }}</strong>: {{ 'OK' if c.available else 'saltato' }}{% if c.note %} ({{ c.note }}){% endif %} &mdash; {{ c.findings|length }} finding</li>
+    {% endfor %}
+  </ul>
+
+  <p class="muted">Legenda: rosso 12-25, giallo 6-11, verde 0-5.</p>
+</body>
+</html>

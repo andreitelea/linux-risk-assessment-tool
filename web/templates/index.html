@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux Risk Assessment Tool</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+    h1 { font-size: 1.5rem; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 20px; margin-top: 20px; }
+    button, .btn { background: #2563eb; color: #fff; border: 0; padding: 10px 18px; border-radius: 8px; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-block; }
+    label { display: block; margin: 10px 0; }
+    .muted { color: #666; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>Linux Risk Assessment Tool</h1>
+  <p class="muted">Valuta i rischi di una macchina Linux integrando piu' strumenti
+  (Lynis, rkhunter, chkrootkit, ClamAV, ss, apt, OpenSCAP, debsums, ufw).
+  Rischio = impatto x probabilita'.</p>
+
+  <div class="card">
+    <form action="/run" method="get">
+      <label><input type="radio" name="mode" value="demo" checked> Demo (dati di esempio, non serve nulla)</label>
+      <label><input type="radio" name="mode" value="local"> Macchina locale (richiede gli strumenti installati e permessi sudo)</label>
+      <button type="submit">Avvia la valutazione</button>
+    </form>
+  </div>
+</body>
+</html>
